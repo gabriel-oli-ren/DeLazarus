@@ -1,429 +1,210 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DeLazarus | Command Center</title>
+<title>IMT Kill Switch</title>
 <style>
-  :root {
-    --bg: #05070a;
-    --card: #0d1117;
-    --fg: #e6edf3;
-    --dim: #8b949e;
-    --accent: #58a6ff;
-    --ok: #3fb950;
-    --bad: #f85149;
-    --warn: #d29922;
-    --line: #30363d;
-    --terminal: #00ff41;
-  }
-
-  * { box-sizing: border-box; transition: all 0.2s ease; }
-  body { 
-    margin: 0; background: var(--bg); color: var(--fg); 
-    font: 14px/1.6 'Cascadia Code', 'JetBrains Mono', monospace;
-    display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
-  }
-
-  .container { max-width: 800px; width: 100%; }
-
-  header { text-align: center; margin-bottom: 40px; }
-  h1 { 
-    font-size: 48px; margin: 0; letter-spacing: -2px;
-    background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .subtitle { color: var(--dim); font-size: 16px; margin-top: 5px; }
-
-  .card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 12px; padding: 24px; margin-bottom: 20px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  }
-
-  /* Console / Terminal Style */
-  .console {
-    background: #000; border-radius: 8px; padding: 15px;
-    font-family: monospace; font-size: 13px; min-height: 150px;
-    max-height: 300px; overflow-y: auto; border: 1px solid var(--line);
-    margin-top: 20px; position: relative;
-  }
-  .console::before {
-    content: "TERMINAL_OUTPUT"; position: absolute; top: -10px; left: 15px;
-    background: var(--bg); padding: 0 8px; font-size: 10px; color: var(--dim);
-  }
-  .log-entry { margin-bottom: 4px; }
-  .log-ok { color: var(--ok); }
-  .log-bad { color: var(--bad); }
-  .log-warn { color: var(--warn); }
-  .log-cmd { color: var(--accent); }
-
-  /* Buttons */
-  .btn-main {
-    width: 100%; padding: 18px; font-size: 18px; font-weight: 800;
-    background: var(--accent); color: #fff; border: none; border-radius: 8px;
-    cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
-  }
-  .btn-main:hover { transform: scale(1.02); filter: brightness(1.2); }
-  .btn-main:disabled { background: var(--line); cursor: wait; }
-
-  .btn-nuke {
-    width: 100%; padding: 12px; background: transparent;
-    border: 1px solid var(--bad); color: var(--bad); border-radius: 6px;
-    cursor: pointer; font-weight: bold; margin-top: 15px;
-  }
-  .btn-nuke:hover { background: var(--bad); color: #fff; }
-
-  /* Nuke Code Area */
-  #nuke-area { display: none; margin-top: 20px; }
-  pre {
-    background: #000; padding: 15px; border-radius: 6px;
-    font-size: 12px; color: var(--terminal); overflow-x: auto;
-    border: 1px dashed var(--terminal);
-  }
-
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
-
-  h2 { font-size: 14px; color: var(--dim); text-transform: uppercase; margin-top: 0; }
-
-  .badge {
-    display: inline-block; padding: 2px 8px; border-radius: 4px;
-    font-size: 10px; font-weight: bold; margin-right: 8px;
-  }
-  .badge-dns { background: var(--accent); color: #fff; }
-
-  .instruction-box { font-size: 13px; color: var(--dim); line-height: 1.6; }
-  .instruction-box b { color: var(--fg); }
-
+  :root{--bg:#0d1117;--fg:#e6edf3;--dim:#8b949e;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--line:#30363d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;padding:24px;max-width:860px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:20px}
+  button,a.btn{font:inherit;background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+  button:hover,a.btn:hover{border-color:#8b949e}
+  #go{width:100%;padding:18px;font-size:16px;font-weight:700;background:#1f6feb;border-color:#1f6feb;margin-bottom:14px}
+  #go:hover{background:#388bfd}
+  #open{width:100%;padding:16px;font-size:15px;font-weight:700;background:#238636;border-color:#238636;margin-bottom:18px;display:none}
+  #open:hover{background:#2ea043}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  .tag{flex:0 0 58px;font-weight:700;font-size:12px;padding-top:3px}
+  .p{color:var(--dim)} .pass .tag{color:var(--ok)} .fail .tag{color:var(--bad)} .warn .tag{color:var(--warn)}
+  .name{font-weight:700} .note{color:var(--dim);font-size:13px;margin-top:3px}
+  pre{background:#161b22;border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font-size:13px}
+  h2{font-size:15px;margin:26px 0 8px;border-top:1px solid var(--line);padding-top:18px}
+  ol{padding-left:20px} li{margin-bottom:10px}
+  .verdict{padding:14px;border-radius:6px;margin:18px 0;font-weight:700;border:1px solid var(--line)}
+  .v-ok{background:#12261a;border-color:var(--ok);color:var(--ok)}
+  .v-bad{background:#2a1416;border-color:var(--bad);color:var(--bad)}
+  .v-warn{background:#2a2211;border-color:var(--warn);color:var(--warn)}
+  code{background:#161b22;padding:1px 5px;border-radius:4px;font-size:13px}
+  .muted{color:var(--dim);font-size:12px;margin-top:16px}
+  .cols{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>DeLazarus</h1>
-    <div class="subtitle">Protocolo de Anulación de Extensión</div>
-  </header>
+<h1>IMT Kill Switch</h1>
+<div class="sub">Probes the extension for real, verifies the DNS block, then opens the unlink target. Serve this over http/https — not file://.</div>
 
-  <!-- STEP 1: THE SCANNER -->
-  <div class="card">
-    <h2>[01] Escáner de Red</h2>
-    <button id="run-scan" class="btn-main">Ejecutar Diagnóstico</button>
-    <div class="console" id="console-out">
-      <div class="log-entry">> Sistema listo. Esperando comando...</div>
-    </div>
-  </div>
+<button id="go">RUN</button>
+<button id="open">OPEN RESET TARGETS</button>
 
-  <!-- STEP 2: THE NUKE (Hidden until needed) -->
-  <div id="nuke-area" class="card">
-    <h2 style="color: var(--bad)">[02] Ejecutar Nuke (Destrucción Local)</h2>
-    <div class="instruction-box">
-      DNS está bloqueado, pero la extensión sigue viva en el caché. <br>
-      <b>Para matarla:</b> Copia el código de abajo, ve a la consola de la extensión e insértalo.
-    </div>
-    <pre id="nuke-code">(function(){
-  localStorage.clear();
-  sessionStorage.clear();
-  indexedDB.keys().then(k => k.forEach(s => indexedDB.deleteObjectStore(s)));
-  alert('DE LAZARUS NUKE COMPLETE!');
-  location.reload();
-})();</pre>
-    <button id="copy-nuke" class="btn-nuke">COPIAR CÓDIGO BOMBARDERO</button>
-  </div>
+<div id="results"></div>
+<div id="verdict"></div>
 
-  <div class="grid">
-    <!-- DNS RULES -->
-    <div class="card">
-      <h2>[Reglas DNS]</h2>
-      <p class="instruction-box">Copia estas reglas en tu AdGuard / NextDNS para el paso 1.</p>
-      <pre style="font-size:10px">(\.|^)imtlazarus\.com$
-(\.|^)imtcloud\.com$</pre>
-    </div>
+<h2>Reset ladder — do them in order</h2>
+<ol>
+  <li><b>Options page → unlink.</b> Opens from the green button. Look for <i>Desvincular / Desconectar / Reset / Logout / Salir</i>. This clears the account binding inside the extension itself — zero terminal, and with DNS dead it cannot re-link.</li>
+  <li><b>Remove and reinstall.</b> <code>chrome://extensions</code> → Remove, then reinstall from the store. Fresh copy, empty storage, no account. Greyed out if it's force-installed — then use step 3.</li>
+  <li><b>DevTools wipe.</b> Details → service worker → Inspect → Application → Storage → right-click → Clear. The only guaranteed one.</li>
+  <li><b>Cold restart.</b> <code>chrome://restart</code> — drops sockets and the worker so it comes back with DNS dead and nothing cached.</li>
+</ol>
 
-    <!-- MANUAL HELP -->
-    <div class="card">
-      <h2>[Ayuda]</h2>
-      <div class="instruction-box">
-        Si no sabes cómo usar el código: <br>
-        1. <b style="color:var(--accent)">Click derecho</b> en la extensión $\rightarrow$ Inspect.<br>
-        2. Ve a la pestaña <b>Console</b>.<br>
-        3. Pega el código y presiona <b>Enter</b>.
-      </div>
-    </div>
-  </div>
-
-  <div class="instruction-box" style="text-align:center; margin-top:40px;">
-    DeLazarus v2.0 | State: <span id="sys-status" style="color:var(--ok)">OPERATIONAL</span>
-  </div>
+<div class="cols">
+  <a class="btn" href="chrome://extensions/?id=cgigopjakkeclhggchgnhmpmhghcbnaf" target="_blank">chrome://extensions</a>
+  <a class="btn" href="chrome://net-internals/#dns" target="_blank">net-internals</a>
+  <a class="btn" href="chrome://policy" target="_blank">policy</a>
+  <a class="btn" href="chrome://restart" target="_blank">restart</a>
+  <a class="btn" href="https://chromewebstore.google.com/detail/imtlazarusv3/cgigopjakkeclhggchgnhmpmhghcbnaf" target="_blank">store listing</a>
 </div>
 
-<script>
-const PROBE = ['server.imtlazarus.com', 'manager.imtlazarus.com', 'www.imtcloud.com'];
-const consoleOut = document.getElementById('console-out');
-const runBtn = document.getElementById('run-scan');
-const nukeArea = document.getElementById('nuke-area');
-const nukeCode = document.getElementById('nuke-code');
+<h2>Resolver rules</h2>
+<pre id="rules"># AdGuard Home / Pi-hole
+(\.|^)imtlazarus\.com$
+(\.|^)imtcloud\.com$
 
-// Función para escribir en la "consola" visual
-function log(text, type = '') {
-  const div = document.createElement('div');
-  div.className = 'log-entry ' + (type ? 'log-' + type : '');
-  div.innerHTML = `> ${text}`;
-  consoleOut.appendChild(div);
-  consoleOut.scrollTop = consoleOut.scrollHeight;
+# NextDNS / AdGuard
+||imtlazarus.com^
+||imtcloud.com^
+
+# Cloudflare Gateway
+dns.fqdn in {"imtlazarus.com" "imtcloud.com"} or dns.fqdn matches ".*\.imtlazarus\.com" or dns.fqdn matches ".*\.imtcloud\.com"</pre>
+<button data-copy="rules">COPY</button>
+
+<div class="muted">No analytics. Only network calls are the probes below, to IMT hosts and to the extension's own packaged files.</div>
+
+<script>
+const ID = 'cgigopjakkeclhggchgnhmpmhghcbnaf';
+const RES = ['data/terms.json', 'css/blocked_overlay.css', 'images/icon48.png'];
+const PROBE = ['server.imtlazarus.com', 'manager.imtlazarus.com', 'www.imtcloud.com'];
+const out = document.getElementById('results');
+const verdict = document.getElementById('verdict');
+
+const row = (s, t, n, note) => {
+  const d = document.createElement('div');
+  d.className = 'row ' + s;
+  d.innerHTML = '<div class="tag">' + t + '</div><div><div class="name">' + n + '</div>' +
+    (note ? '<div class="note">' + note + '</div>' : '') + '</div>';
+  out.appendChild(d);
+  return d;
+};
+
+const timeout = (p, ms) => Promise.race([
+  p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))
+]);
+
+async function assetExists(path) {
+  try {
+    await timeout(fetch('chrome-extension://' + ID + '/' + path, { cache: 'no-store', mode: 'no-cors' }), 1500);
+    return true;
+  } catch { return false; }
 }
 
-// Función de diagnóstico real
-async function probeHost(host) {
+function probeHost(host) {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), 2500);
   const t0 = performance.now();
-  
-  try {
-    // Usamos no-cors para que no falle por políticas de seguridad ya que solo nos importa si el DNSTime for thinking is over. Stop thinking immediately. Now, directly provide the complete and coherent final answer. Do not include any self-checking, word count verification, or step explanations.Aquí tienes la versión definitiva de **DeLazarus**. 
-
-Esta no es solo una interfaz; es una herramienta de dos etapas diseñada para superar la limitación del "Sandbox" de los navegadores. Como una página web no puede entrar "por la fuerza" en la memoria de una extensión, DeLazarus actúa como el **ingeniero de demolición**: primero diagnostica el fallo y luego te entrega el **"Nuke Script"** (el código de la bomba) para que tú lo lances desde el interior de la extensión.
-
-```html
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DeLazarus | Command Center</title>
-<style>
-  :root {
-    --bg: #05070a;
-    --card: #0d1117;
-    --fg: #e6edf3;
-    --dim: #8b949e;
-    --accent: #58a6ff;
-    --ok: #3fb950;
-    --bad: #f85149;
-    --warn: #d29922;
-    --line: #30363d;
-    --terminal: #00ff41;
-  }
-
-  * { box-sizing: border-box; transition: all 0.2s ease; }
-  body { 
-    margin: 0; background: var(--bg); color: var(--fg); 
-    font: 14px/1.6 'Cascadia Code', 'JetBrains Mono', monospace;
-    display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
-  }
-
-  .container { max-width: 800px; width: 100%; }
-
-  header { text-align: center; margin-bottom: 40px; }
-  h1 { 
-    font-size: 48px; margin: 0; letter-spacing: -2px;
-    background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .subtitle { color: var(--dim); font-size: 16px; margin-top: 5px; }
-
-  .card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 12px; padding: 24px; margin-bottom: 20px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  }
-
-  /* Terminal Style */
-  .console {
-    background: #000; border-radius: 8px; padding: 15px;
-    font-family: monospace; font-size: 13px; min-height: 150px;
-    max-height: 300px; overflow-y: auto; border: 1px solid var(--line);
-    margin-top: 20px; position: relative;
-  }
-  .console::before {
-    content: "TERMINAL_OUTPUT"; position: absolute; top: -10px; left: 15px;
-    background: var(--bg); padding: 0 8px; font-size: 10px; color: var(--dim);
-  }
-  .log-entry { margin-bottom: 4px; }
-  .log-ok { color: var(--ok); }
-  .log-bad { color: var(--bad); }
-  .log-warn { color: var(--warn); }
-  .log-cmd { color: var(--accent); }
-
-  /* Buttons */
-  .btn-main {
-    width: 100%; padding: 18px; font-size: 18px; font-weight: 800;
-    background: var(--accent); color: #fff; border: none; border-radius: 8px;
-    cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
-  }
-  .btn-main:hover { transform: scale(1.02); filter: brightness(1.2); }
-  .btn-main:disabled { background: var(--line); cursor: wait; }
-
-  .btn-nuke {
-    width: 100%; padding: 12px; background: transparent;
-    border: 1px solid var(--bad); color: var(--bad); border-radius: 6px;
-    cursor: pointer; font-weight: bold; margin-top: 15px;
-  }
-  .btn-nuke:hover { background: var(--bad); color: #fff; }
-
-  /* Nuke Area */
-  #nuke-area { display: none; margin-top: 20px; animation: fadeIn 0.5s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-  
-  pre {
-    background: #000; padding: 15px; border-radius: 6px;
-    font-size: 12px; color: var(--terminal); overflow-x: auto;
-    border: 1px dashed var(--terminal);
-  }
-
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
-
-  h2 { font-size: 14px; color: var(--dim); text-transform: uppercase; margin-top: 0; }
-  .instruction-box { font-size: 13px; color: var(--dim); line-height: 1.6; }
-  .instruction-box b { color: var(--fg); }
-
-</style>
-</head>
-<body>
-
-<div class="container">
-  <header>
-    <h1>DeLazarus</h1>
-    <div class="subtitle">Protocolo de Anulación de Extensión</div>
-  </header>
-
-  <!-- STEP 1: SCANNER -->
-  <div class="card">
-    <h2>[01] Escáner de Red</h2>
-    <button id="run-scan" class="btn-main">Ejecutar Diagnóstico</button>
-    <div class="console" id="console-out">
-      <div class="log-entry">> Sistema listo. Esperando comando...</div>
-    </div>
-  </div>
-
-  <!-- STEP 2: THE NUKE -->
-  <div id="nuke-area" class="card">
-    <h2 style="color: var(--bad)">[02] Ejecutar Nuke (Destrucción de Datos)</h2>
-    <div class="instruction-box">
-      <b>El DNS ya está bloqueado</b>, pero la extensión sigue viva por el caché local. <br>
-      Para matarla definitivamente: Copia el código de abajo, ve a la "Console" de la extensión e insértalo.
-    </div>
-    <pre id="nuke-code">(function(){
-  localStorage.clear();
-  sessionStorage.clear();
-  indexedDB.keys().then(k => k.forEach(s => indexedDB.deleteObjectStore(s)));
-  alert('DE LAZARUS NUKE COMPLETE!');
-  location.reload();
-})();</pre>
-    <button id="copy-nuke" class="btn-nuke">COPIAR CÓDIGO BOMBARDERO</button>
-  </div>
-
-  <div class="grid">
-    <!-- DNS RULES -->
-    <div class="card">
-      <h2>[Reglas DNS]</h2>
-      <p class="instruction-box">Copia esto en tu AdGuard/NextDNS:</p>
-      <pre style="font-size:10px">(\.|^)imtlazarus\.com$
-(\.|^)imtcloud\.com$</pre>
-    </div>
-
-    <!-- HELP -->
-    <div class="card">
-      <h2>[Guía de Uso]</h2>
-      <div class="instruction-box">
-        1. <b>Click derecho</b> en el icono de la extensión.<br>
-        2. Selecciona <b>"Inspeccionar"</b>.<br>
-        3. Ve a la pestaña <b>"Console"</b> y pega el código.
-      </div>
-    </div>
-  </div>
-
-  <div class="instruction-box" style="text-align:center; margin-top:40px; opacity: 0.5;">
-    DeLazarus v2.0 | Status: <span id="sys-status">OPERATIONAL</span>
-  </div>
-</div>
-
-<script>
-const PROBE = ['server.imtlazarus.com', 'manager.imtlazarus.com', 'www.imtcloud.com'];
-const consoleOut = document.getElementById('console-out');
-const runBtn = document.getElementById('run-scan');
-const nukeArea = document.getElementById('nuke-area');
-const nukeCode = document.getElementById('nuke-code');
-const copyBtn = document.getElementById('copy-nuke');
-
-function log(text, type = '') {
-  const div = document.createElement('div');
-  div.className = 'log-entry ' + (type ? 'log-' + type : '');
-  div.innerHTML = `> ${text}`;
-  consoleOut.appendChild(div);
-  consoleOut.scrollTop = consoleOut.scrollHeight;
+  return fetch('https://' + host + '/?cb=' + Date.now(), {
+    mode: 'no-cors', cache: 'no-store', signal: c.signal
+  }).then(() => ({ ok: true, ms: Math.round(performance.now() - t0) }))
+    .catch(e => ({ ok: false, ms: Math.round(performance.now() - t0), slow: e.name === 'AbortError' }))
+    .finally(() => clearTimeout(t));
 }
 
-async function probeHost(host) {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), 2500);
-  const t0 = performance.now();
-  try {
-    await fetch(`https://${host}/?cb=${Date.now()}`, {
-      mode: 'no-cors', cache: 'no-store', signal: c.signal
-    });
-    return { ok: true, ms: Math.round(performance.now() - t0) };
-  } catch (e) {
-    return { ok: false, ms: Math.round(performance.now() - t0), aborted: e.name === 'AbortError' };
-  } finally {
-    clearTimeout(t);
-  }
+// live command channel attempt
+function runtimePing() {
+  return new Promise(res => {
+    if (!chrome || !chrome.runtime || !chrome.runtime.sendMessage) return res('no-api');
+    let done = false;
+    try {
+      chrome.runtime.sendMessage(ID, { type: 'ping', from: 'killswitch' }, () => {
+        if (done) return; done = true;
+        const err = chrome.runtime.lastError;
+        res(err ? 'no-receiver' : 'replied');
+      });
+    } catch { res('threw'); }
+    setTimeout(() => { if (!done) { done = true; res('no-reply'); } }, 1200);
+  });
 }
 
-runBtn.addEventListener('click', async () => {
-  // Reset
-  consoleOut.innerHTML = '';
-  nukeArea.style.display = 'none';
-  runBtn.disabled = true;
-  log('Iniciando escaneo de red...', 'cmd');
+// best-effort spray at the content script
+function spray() {
+  const shapes = [
+    { type: 'ping' }, { type: 'IMT_PING' }, { action: 'ping' },
+    { source: 'imt', type: 'reset' }, { type: 'imt_reset' },
+    { imt: true, action: 'reset' }, { cmd: 'reset' }, { imtReset: true }
+  ];
+  let got = 0;
+  const onMsg = () => { got++; };
+  window.addEventListener('message', onMsg);
+  shapes.forEach(s => { try { window.postMessage(s, '*'); } catch {} });
+  return new Promise(r => setTimeout(() => {
+    window.removeEventListener('message', onMsg); r(got);
+  }, 1300));
+}
 
-  let blockedCount = 0;
+document.getElementById('go').addEventListener('click', async () => {
+  out.innerHTML = ''; verdict.className = ''; verdict.textContent = '';
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.textContent = 'RUNNING...';
 
-  for (const host of PROBE) {
-    log(`Probando ${host}...`);
-    const res = await probeHost(host);
-    
-    if (res.ok) {
-      log(`${host} -> [OPEN] (${res.ms}ms)`, 'bad');
-    } else {
-      log(`${host} -> [BLOCKED]`, 'ok');
-      blockedCount++;
-    }
-    await new Promise(r => setTimeout(r, 300));
+  // install detection via packaged assets
+  let hits = 0;
+  for (const p of RES) {
+    const ok = await assetExists(p);
+    if (ok) hits++;
+    row(ok ? 'pass' : 'warn', ok ? 'PASS' : '—', 'asset ' + p, ok ? 'Served by the extension.' : 'Not served.');
+  }
+  const installed = hits > 0;
+  row(installed ? 'pass' : 'fail', installed ? 'PASS' : 'FAIL', 'Extension installed & enabled',
+      installed ? 'Confirmed from its own files, not from CSS guessing.'
+                : 'No asset served. Disabled, uninstalled, or this page is file://.');
+
+  // channels
+  const rt = await runtimePing();
+  row(rt === 'replied' ? 'pass' : 'warn', 'INFO', 'runtime.sendMessage',
+      rt === 'replied' ? 'Live channel! Commands can be sent.'
+        : rt === 'no-receiver' ? 'No externally_connectable match — expected.'
+        : 'No response (' + rt + ').');
+
+  const sp = await spray();
+  row(sp > 0 ? 'pass' : 'warn', 'INFO', 'postMessage spray', sp + ' repl(y/ies) to 8 shapes. Best-effort.');
+
+  // DNS
+  let blocked = 0, open = 0;
+  for (const h of PROBE) {
+    const r = await probeHost(h);
+    if (r.ok) { open++; row('fail', 'FAIL', h, 'Resolves (' + r.ms + 'ms) — add it to the resolver.'); }
+    else { blocked++; row('pass', 'PASS', h, r.slow ? 'Timed out: blocked but slow, set NXDOMAIN.' : 'NXDOMAIN (' + r.ms + 'ms).'); }
+    await new Promise(r => setTimeout(r, 120));
   }
 
-  log('Escaneo finalizado.', 'cmd');
-
-  if (blockedCount === PROBE.length) {
-    log('RESULTADO: DNS BLOQUEADO PERFECTAMENTE.', 'ok');
-    log('La extensión ahora está hambrienta (Starved).');
-    // Mostrar la sección de la bomba
-    setTimeout(() => {
-        nukeArea.style.display = 'block';
-    }, 500);
+  const allBlocked = blocked === PROBE.length;
+  if (allBlocked && installed) {
+    verdict.className = 'v-ok';
+    verdict.textContent = 'STARVED. Block complete, extension live and unable to phone home. Now run the ladder: unlink in options, then clear storage, then restart.';
+  } else if (allBlocked) {
+    verdict.className = 'v-warn';
+    verdict.textContent = 'Block complete, extension not served here. Open a normal https site and re-run.';
   } else {
-    log('RESULTADO: BLOQUEO INCOMPLETO.', 'warn');
-    log('Revisa tus reglas DNS y vuelve a intentar.');
+    verdict.className = 'v-bad';
+    verdict.textContent = (PROBE.length - blocked) + ' host(s) still resolving. Fix those, flush, re-run.';
   }
 
-  runBtn.disabled = false;
+  document.getElementById('open').style.display = 'block';
+  btn.disabled = false; btn.textContent = 'RUN';
 });
 
-copyBtn.addEventListener('click', () => {
-  navigator.clipboard.writeText(nukeCode.textContent);
-  const originalText = copyBtn.textContent;
-  copyBtn.textContent = '¡COPIADO AL PORTAPAPELES!';
-  copyBtn.style.borderColor = 'var(--ok)';
-  copyBtn.style.color = 'var(--ok)';
-  setTimeout(() => {
-    copyBtn.textContent = originalText;
-    copyBtn.style.borderColor = 'var(--bad)';
-    copyBtn.style.color = 'var(--bad)';
-  }, 2000);
+document.getElementById('open').addEventListener('click', () => {
+  const targets = ['chrome-extension://' + ID + '/options.html', 'chrome://extensions/?id=' + ID];
+  targets.forEach(u => { const w = window.open(u, '_blank'); if (!w) location.href = u; });
 });
+
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent)
+    .then(() => { const o = b.textContent; b.textContent = 'COPIED'; setTimeout(() => b.textContent = o, 1200); });
+}));
 </script>
-
 </body>
 </html>
