@@ -1,0 +1,47 @@
+
+
+<h1>IMT Kill Switch</h1>
+<div class="sub">Verifies the DNS block and reports whether IMTLazarus is starved. Run this after the resolver is configured, before you reload anything.</div>
+
+<button id="go">RUN CHECK</button>
+
+<div id="results"></div>
+<div id="verdict"></div>
+
+<h2>Resolver rules — copy one</h2>
+<pre id="rules"># AdGuard Home / Pi-hole (regex)
+(\.|^)imtlazarus\.com$
+(\.|^)imtcloud\.com$
+
+# NextDNS denylist / AdGuard syntax
+||imtlazarus.com^
+||imtcloud.com^
+
+# Cloudflare Gateway expression
+dns.fqdn in {"imtlazarus.com" "imtcloud.com"} or dns.fqdn matches ".*\.imtlazarus\.com" or dns.fqdn matches ".*\.imtcloud\.com"</pre>
+<button data-copy="rules">COPY RULES</button>
+
+<h2>Browser pages</h2>
+<div class="row p"><div class="tag">1</div><div><button data-open="chrome://net-internals/#dns">Clear host cache</button><div class="note">Also hit "Flush socket pools" on the Sockets tab. Existing keep-alives survive DNS alone.</div></div></div>
+<div class="row p"><div class="tag">2</div><div><button data-open="chrome://extensions">Reload the extension</button><div class="note">Find IMTLazarus → Details → service worker → Inspect, then reload a page. Toggle off/on if the switch isn't greyed.</div></div></div>
+<div class="row p"><div class="tag">3</div><div><button data-open="chrome://policy">Check DoH policy</button><div class="note">If <code>DnsOverHttpsMode</code> is <code>secure</code>, your resolver is bypassed. Block the DoH hosts at the router and drop port 853.</div></div></div>
+
+<h2>The one manual step</h2>
+<div class="p">DNS alone stops policy, licence and reporting but leaves the cached rules enforcing. Do this once to make it stop:</div>
+<ol>
+  <li><code>chrome://extensions</code> → IMTLazarus → <b>Details</b> → <b>service worker</b> → <b>Inspect</b></li>
+  <li><b>Application</b> tab → <b>Storage</b> → right-click → <b>Clear</b></li>
+  <li>Close DevTools, reload a page. The overlay should stop appearing.</li>
+</ol>
+
+<h2>Checklist</h2>
+<label><input type="checkbox" data-step=""> Resolver rules saved</label>
+<label><input type="checkbox" data-step=""> Host cache + socket pools flushed</label>
+<label><input type="checkbox" data-step=""> Extension reloaded</label>
+<label><input type="checkbox" data-step=""> Extension storage cleared</label>
+<label><input type="checkbox" data-step=""> Overlay confirmed gone</label>
+
+<div class="muted">Everything runs locally. No analytics, no network calls except the DNS probes below.</div>
+
+
+
